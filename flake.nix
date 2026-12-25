@@ -40,6 +40,10 @@
               expat
               freetype.dev
               libGL
+              cargo
+              rustc
+              rustPlatform.bindgenHook
+              clippy
               pkg-config
               wayland
               libxkbcommon
