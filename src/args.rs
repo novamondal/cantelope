@@ -14,6 +14,14 @@ pub enum CanDataInput {
     UdpRemote,
 }
 
+#[derive(Default, Serialize, Deserialize, Clone, PartialEq, Eq)]
+pub enum SelectedTheme {
+    #[default]
+    System,
+    Light,
+    Dark,
+}
+
 #[derive(Default, Serialize, Deserialize, Clone)]
 pub struct Args {
     pub dbcfile: String,
@@ -30,6 +38,7 @@ pub struct Args {
     pub python: String,
     pub socketout: String,
     pub peakbaudrate: String,
+    pub theme_mode: SelectedTheme,
 }
 
 impl Args {
@@ -121,7 +130,11 @@ Options:                        If no options, use file picker for config.
                                 Enables regren row. You can add as many signals
                                 to regren as you like. The inequality uses `[`
                                 and `]` in place of `<` and `>` to avoid shell
-                                issues. Comma seperate eahc inequality.
+                                issues. Comma seperate each inequality.
+    --theme [light|dark|system]
+                                Color scheme for the plot window to create, system
+                                will use the systemwide theme defined by the OS.
+                                Defaults to system if --theme is not specified.
   Config Options:
     [--emit-config [file.toml]] Will create a `.toml` file with the full
                                 configuration provided. If you don't provide
@@ -149,6 +162,19 @@ pub fn process_args() -> Args {
             "--dbc" | "-d" => {
                 let value = argsi.next().expect("--dbc requires a value");
                 args.dbcfile = value;
+            }
+
+            "--theme" => {
+                let value = argsi.next().expect("--theme requires a value");
+                args.theme_mode = match value.as_str() {
+                    "light" => SelectedTheme::Light,
+                    "dark" => SelectedTheme::Dark,
+                    "system" => SelectedTheme::System,
+                    _ => {
+                        eprintln!("Unknown theme passed, using system");
+                        SelectedTheme::System
+                    }
+                }
             }
 
             "--candump" | "-f" => {
