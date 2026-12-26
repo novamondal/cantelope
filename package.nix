@@ -1,4 +1,9 @@
-{ pkgs, crane, features ? ["default"], bin ? ["cantelope"] }:
+{
+  pkgs,
+  crane,
+  features ? [ "default" ],
+  bin ? [ "cantelope" ],
+}:
 
 let
   inherit (pkgs) lib;
@@ -29,10 +34,8 @@ craneLib.buildPackage {
     pkg-config
     wayland
     libxkbcommon
-  ];
-
-  propagatedBuildInputs = with pkgs; [
     zenity
+    xdg-desktop-portal-gtk
   ];
 
   cargoExtraArgs = "--features=${lib.strings.concatStringsSep "," features} --bin=${lib.strings.concatStringsSep "," bin}";
@@ -40,12 +43,22 @@ craneLib.buildPackage {
   postInstall = ''
     wrapProgram $out/bin/cantelope \
       --prefix LD_LIBRARY_PATH : ${
-        lib.makeLibraryPath [
-          pkgs.wayland
-          pkgs.libxkbcommon
-          pkgs.vulkan-loader
-        ]
-      }
+        lib.makeLibraryPath (
+          with pkgs;
+          [
+            wayland
+            libxkbcommon
+            vulkan-loader
+            zenity
+            xdg-desktop-portal-gtk
+            dbus
+            gtk3
+            glib
+            gdk-pixbuf
+          ]
+        )
+      } \
+      --prefix XDG_RUNTIME_DIR : "/run/user/$(id -u)"
   '';
   nativeBuildInputs = [ pkgs.makeWrapper ];
 }
