@@ -29,6 +29,9 @@ craneLib.buildPackage {
     pkg-config
     wayland
     libxkbcommon
+  ];
+
+  propagatedBuildInputs = with pkgs; [
     zenity
   ];
 
