@@ -29,6 +29,7 @@ craneLib.buildPackage {
     pkg-config
     wayland
     libxkbcommon
+    zenity
   ];
 
   cargoExtraArgs = "--features=${lib.strings.concatStringsSep "," features} --bin=${lib.strings.concatStringsSep "," bin}";
